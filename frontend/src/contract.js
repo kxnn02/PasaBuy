@@ -2,7 +2,7 @@ import * as StellarSdk from '@stellar/stellar-sdk';
 import { signTx, getPublicKey } from './wallet.js';
 import { TESTNET_PASSPHRASE, TESTNET_RPC, CONTRACT_ID_KEY, RPC_URL_KEY, DEFAULT_CONTRACT_ID } from './utils.js';
 
-const { rpc, TransactionBuilder, Contract, Address, nativeToScVal, scValToNative, Keypair, Account, BASE_FEE, Transaction } = StellarSdk;
+const { rpc, TransactionBuilder, Contract, Address, nativeToScVal, scValToNative, Keypair, Account, BASE_FEE } = StellarSdk;
 
 // ═══ SERVER / CONFIG ═══
 
@@ -99,9 +99,10 @@ export async function invokeContract(functionName, args = []) {
     if (status.status === 'SUCCESS') return txHash;
     if (status.status === 'FAILED') {
       const errStr = JSON.stringify(status.resultXdr);
-      if (errStr.includes('underfunded')) throw new Error('Insufficient XLM balance.');
+      if (errStr && errStr.includes('underfunded')) throw new Error('Insufficient XLM balance.');
       throw new Error('Transaction failed on-chain');
     }
+    // status === 'NOT_FOUND' means still processing, keep polling
   }
   throw new Error('Transaction confirmation timed out');
 }
@@ -130,7 +131,8 @@ export async function viewContract(functionName, args = []) {
     throw new Error('Simulation failed: ' + (sim.error || 'unknown'));
   }
 
-  const retVal = sim.result?.retval;
+  // sim.result can be at different paths depending on SDK version
+  const retVal = sim.result?.retval ?? sim.result;
   if (!retVal) return null;
   return scValToNative(retVal);
 }

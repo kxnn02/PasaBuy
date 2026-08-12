@@ -54,22 +54,36 @@ export function shortAddr(addr) {
 /**
  * Maps an order's status field (which can be a u32 discriminant, a string, or an object)
  * to a readable status name.
+ * 
+ * scValToNative returns Soroban enums in different formats depending on SDK version:
+ * - Array: ['Open'] or ['Shipped']
+ * - Object: { Open: null } or { Shipped: undefined }
+ * - Number: 0, 1, 2...
+ * - String: 'Open', 'Shipped', '0', '1'...
  */
 export function getStatusKey(order) {
   if (!order || order.status == null) return 'Open';
   const s = order.status;
   
-  // If it's an array (which is how scValToNative parses enums like scvVec([scvSymbol('Open')]))
-  if (Array.isArray(s) && s.length > 0) return s[0];
+  // Array format: ['Open'] or ['Shipped', ...]
+  if (Array.isArray(s)) {
+    return typeof s[0] === 'string' ? s[0] : 'Open';
+  }
   
+  // Numeric index
   if (typeof s === 'number') return STATUS_MAP[s] || 'Open';
+  
+  // String that's a number
   if (typeof s === 'string' && /^\d+$/.test(s)) return STATUS_MAP[parseInt(s)] || 'Open';
+  
+  // Plain string status name
   if (typeof s === 'string') return s;
   
-  // Object like { "Open": null }
-  if (typeof s === 'object') {
+  // Object like { Open: null } or { Shipped: undefined }
+  if (typeof s === 'object' && s !== null) {
     const keys = Object.keys(s);
     return keys.length > 0 ? keys[0] : 'Open';
   }
+  
   return 'Open';
 }

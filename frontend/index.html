@@ -4,169 +4,449 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>PasaBuy — Trustless Escrow on Stellar</title>
-  <meta name="description" content="Lock XLM in escrow. Pay only when your item arrives. Trustless cross-border pasabuy on Stellar."/>
+  <meta name="description" content="Lock XLM in escrow. Pay only when your item arrives. Trustless cross-border pasabuy powered by Soroban smart contracts on Stellar."/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="/src/style.css"/>
 </head>
 <body>
 
   <!-- ═══ HEADER ═══ -->
-  <header class="header">
-    <div class="logo">
-      <span class="logo-icon">◎</span>
-      <span class="logo-text">Pasa<em>Buy</em></span>
-      <span class="badge badge-testnet">TESTNET</span>
+  <header class="header" id="app-header" style="display:none">
+    <div class="header-left">
+      <div class="logo" id="logo-home">
+        <span class="logo-icon">◎</span>
+        <span class="logo-text">Pasa<em>Buy</em></span>
+      </div>
+      <span class="role-badge" id="role-badge"></span>
     </div>
-    <nav class="nav">
-      <button class="nav-tab active" data-tab="buyer">🛒 <span>Buyer</span></button>
-      <button class="nav-tab" data-tab="agent">🚀 <span>Agent</span></button>
-    </nav>
     <div class="header-right">
-      <button class="btn btn-outline btn-sm" id="config-btn">⚙</button>
-      <button class="btn btn-primary" id="wallet-btn">Connect Wallet</button>
+      <button class="btn btn-ghost btn-sm" id="nav-track">Track</button>
+      <button class="btn btn-ghost btn-sm" id="nav-activity">Activity</button>
+      <button class="btn btn-ghost btn-sm" id="switch-role-btn">Switch Role</button>
+      <button class="btn btn-ghost btn-sm" id="config-btn" aria-label="Settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button class="btn btn-primary btn-sm" id="wallet-btn">Connect Wallet</button>
     </div>
   </header>
 
-  <!-- ═══ STATUS BAR ═══ -->
-  <div class="status-bar">
-    <span><span class="dot" id="contract-dot"></span> Contract: <span id="contract-display">Not set</span></span>
-    <span><span class="dot" id="wallet-dot"></span> Wallet: <span id="wallet-display">Disconnected</span></span>
-    <span><span class="dot dot-active"></span> Network: Testnet</span>
-  </div>
+  <!-- ═══ LANDING PAGE ═══ -->
+  <section class="page" id="page-landing">
 
-  <!-- ═══ CONFIG DRAWER ═══ -->
-  <div class="drawer-overlay" id="drawer-overlay"></div>
-  <div class="drawer" id="config-drawer">
-    <div class="drawer-header">
-      <h3>Settings</h3>
-      <button class="btn-close" id="config-close">✕</button>
+    <!-- HERO -->
+    <div class="hero-section">
+      <div class="hero-inner">
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="hero-badge-dot"></span>
+            Live on Stellar Testnet
+          </div>
+          <h1 class="hero-title">Buy anything from<br/>anywhere. <span class="accent">Trustlessly.</span></h1>
+          <p class="hero-desc">PasaBuy locks your payment in a Soroban smart contract. An agent abroad buys your item. You only pay when it arrives. No middlemen. No blind trust. Just code.</p>
+          <div class="hero-ctas">
+            <button class="btn btn-primary btn-lg" id="landing-start">Start Using PasaBuy</button>
+            <a href="https://stellar.expert/explorer/testnet/contract/CA6LHTMGCJFEI7IG3OULVX47MHZ6SZKTGYL6WYAXX6QC2TDYRUP4SSAH" target="_blank" rel="noopener" class="btn btn-secondary btn-lg">View on Explorer</a>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <div class="hero-stat-value">~0.00001</div>
+              <div class="hero-stat-label">XLM per tx fee</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-value">~5s</div>
+              <div class="hero-stat-label">Finality</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-value">100%</div>
+              <div class="hero-stat-label">On-chain escrow</div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="state-machine">
+            <div class="sm-node sm-active">
+              <div class="sm-dot"></div>
+              <span>Funds Locked</span>
+            </div>
+            <div class="sm-line"></div>
+            <div class="sm-node">
+              <div class="sm-dot"></div>
+              <span>Agent Accepts</span>
+            </div>
+            <div class="sm-line"></div>
+            <div class="sm-node">
+              <div class="sm-dot"></div>
+              <span>Item Shipped</span>
+            </div>
+            <div class="sm-line"></div>
+            <div class="sm-node">
+              <div class="sm-dot"></div>
+              <span>Delivered</span>
+            </div>
+            <div class="sm-branch">
+              <div class="sm-line-h"></div>
+              <div class="sm-node sm-danger">
+                <div class="sm-dot"></div>
+                <span>Disputed</span>
+              </div>
+              <div class="sm-line-h"></div>
+              <div class="sm-node">
+                <div class="sm-dot"></div>
+                <span>Resolved</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="drawer-body">
-      <label for="config-contract">Contract ID</label>
-      <input type="text" id="config-contract" placeholder="C..."/>
-      <label for="config-rpc">RPC URL</label>
-      <input type="text" id="config-rpc" value="https://soroban-testnet.stellar.org"/>
-      <button class="btn btn-primary" id="config-save" style="margin-top:16px;width:100%">Save</button>
-    </div>
-  </div>
 
-  <!-- ═══ BUYER TAB ═══ -->
-  <main>
-    <div class="trust-banner">
-      <strong>Powered by Soroban Smart Contracts:</strong> Your funds are locked in code and only released when you confirm delivery. Zero trust required.
+    <!-- FEATURES -->
+    <div class="features-section">
+      <div class="features-inner">
+        <div class="features-header">
+          <h2>Why PasaBuy?</h2>
+          <p>Built for the millions of informal cross-border purchases that happen on trust alone.</p>
+        </div>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3>Escrow Protection</h3>
+            <p>Funds locked on-chain until delivery is confirmed. Neither party can disappear with the money.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <h3>Near-Zero Fees</h3>
+            <p>Stellar transactions cost fractions of a cent. Makes escrow practical for everyday amounts.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>Dispute Resolution</h3>
+            <p>Something wrong? Funds freeze instantly. An admin resolves it on-chain with full transparency.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <h3>Cross-Border Native</h3>
+            <p>Designed for the Filipino pasabuy economy. Works anywhere Stellar wallets exist.</p>
+          </div>
+        </div>
+      </div>
     </div>
-    
-    <section class="tab-panel active" id="tab-buyer">
-      <div class="hero">
-        <h1>Post a <span class="accent">Pasabuy</span> Order</h1>
-        <p>Lock XLM in escrow. Pay only when your item arrives.</p>
+
+    <!-- HOW IT WORKS -->
+    <div class="how-section">
+      <div class="how-inner">
+        <h2>How it works</h2>
+        <div class="how-flow">
+          <div class="how-card">
+            <div class="how-card-num">01</div>
+            <h3>Post a Request</h3>
+            <p>Buyer describes what they need and locks XLM in the smart contract escrow.</p>
+          </div>
+          <div class="how-connector"></div>
+          <div class="how-card">
+            <div class="how-card-num">02</div>
+            <h3>Agent Accepts</h3>
+            <p>Someone abroad commits to purchasing and shipping the item for the posted fee.</p>
+          </div>
+          <div class="how-connector"></div>
+          <div class="how-card">
+            <div class="how-card-num">03</div>
+            <h3>Ship & Confirm</h3>
+            <p>Agent ships, buyer confirms delivery. XLM releases automatically to the agent.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BUILT WITH -->
+    <div class="built-section">
+      <div class="built-inner">
+        <p class="built-label">Built with</p>
+        <div class="built-logos">
+          <div class="built-item">
+            <span class="built-name">Stellar</span>
+            <span class="built-desc">Network</span>
+          </div>
+          <div class="built-sep"></div>
+          <div class="built-item">
+            <span class="built-name">Soroban</span>
+            <span class="built-desc">Smart Contracts</span>
+          </div>
+          <div class="built-sep"></div>
+          <div class="built-item">
+            <span class="built-name">Rust</span>
+            <span class="built-desc">Contract Language</span>
+          </div>
+          <div class="built-sep"></div>
+          <div class="built-item">
+            <span class="built-name">Freighter</span>
+            <span class="built-desc">Wallet</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FINAL CTA -->
+    <div class="cta-section">
+      <div class="cta-inner">
+        <h2>Ready to try trustless pasabuy?</h2>
+        <p>Connect your Stellar wallet and start using the escrow today. Testnet - free to experiment.</p>
+        <button class="btn btn-primary btn-lg" id="landing-start-2">Get Started</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ═══ ROLE SELECTION ═══ -->
+  <section class="page" id="page-role" style="display:none">
+    <div class="role-select">
+      <h1 class="role-title">How are you using PasaBuy?</h1>
+      <p class="role-subtitle">You can switch roles anytime from the header.</p>
+      <div class="role-cards">
+        <button class="role-card" data-role="buyer">
+          <div class="role-card-icon">🛒</div>
+          <div class="role-card-title">I'm a Buyer</div>
+          <div class="role-card-desc">I want someone abroad to buy an item for me. I'll lock funds and pay on delivery.</div>
+        </button>
+        <button class="role-card" data-role="agent">
+          <div class="role-card-icon">🚀</div>
+          <div class="role-card-title">I'm an Agent</div>
+          <div class="role-card-desc">I can buy and ship items for buyers. I earn a fee for each completed order.</div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ BUYER DASHBOARD ═══ -->
+  <section class="page" id="page-buyer" style="display:none">
+    <div class="dashboard">
+      <div class="dash-header">
+        <div>
+          <h1 class="page-title">My Pasabuy Requests</h1>
+          <p class="page-subtitle">Create orders and track your items.</p>
+        </div>
       </div>
 
-      <div class="grid-2">
-        <!-- Create Order -->
-        <div class="card">
-          <div class="card-tag">NEW ORDER</div>
-          <h2>What do you need?</h2>
+      <div class="content-grid">
+        <!-- Create Order Form -->
+        <div class="card card-form">
+          <div class="card-label">New Request</div>
           <div class="field">
             <div class="label-row">
-              <label for="item-name">Item Name</label>
-              <span class="char-counter" id="item-name-counter">0/9 chars</span>
+              <label for="item-name">Item Code</label>
+              <span class="char-counter" id="item-name-counter">0/9</span>
             </div>
             <input type="text" id="item-name" placeholder="e.g. NikeAJ1" maxlength="9"/>
-            <small>Max 9 characters (stored on-chain as Symbol)</small>
+            <small>Short reference (9 chars max). Discuss full details off-chain.</small>
+          </div>
+          <div class="field">
+            <label for="order-notes">Personal Notes</label>
+            <textarea id="order-notes" placeholder="Nike Air Jordan 1, Size 10 US, Red/Black. Amazon Japan link: ..." rows="3"></textarea>
+            <small>Saved locally. Only you can see this.</small>
           </div>
           <div class="field-row">
             <div class="field">
-              <label for="order-amount">Total Amount (XLM)</label>
-              <div class="input-prefix"><span>✦</span><input type="number" id="order-amount" placeholder="100" min="1" step="any"/></div>
-              <small>Item cost + agent fee</small>
+              <label for="order-amount">Total Lock (XLM)</label>
+              <div class="input-icon"><span class="input-icon-text">XLM</span><input type="number" id="order-amount" placeholder="100" min="1" step="any"/></div>
+              <small>Item + agent fee combined</small>
             </div>
             <div class="field">
               <label for="order-fee">Agent Fee (XLM)</label>
-              <div class="input-prefix"><span>✦</span><input type="number" id="order-fee" placeholder="10" min="0" step="any"/></div>
+              <div class="input-icon"><span class="input-icon-text">XLM</span><input type="number" id="order-fee" placeholder="10" min="0" step="any"/></div>
               <small>Must be less than total</small>
             </div>
           </div>
           <div class="fee-preview" id="fee-preview" style="display:none">
-            <div class="fee-row"><span>Item cost</span><span id="preview-item">0</span></div>
-            <div class="fee-row"><span>Agent fee</span><span id="preview-fee">0</span></div>
-            <div class="fee-row fee-total"><span>Total locked</span><span id="preview-total">0</span></div>
+            <div class="fee-row"><span>Item cost</span><span id="preview-item">0 XLM</span></div>
+            <div class="fee-row"><span>Agent fee</span><span id="preview-fee">0 XLM</span></div>
+            <div class="fee-row fee-total"><span>Total escrowed</span><span id="preview-total">0 XLM</span></div>
           </div>
-          <button class="btn btn-primary btn-block" id="create-btn">🔒 Lock Funds & Post Order</button>
+          <button class="btn btn-primary btn-block btn-lg" id="create-btn">Lock Funds & Post Request</button>
         </div>
 
         <!-- My Orders -->
         <div class="card">
-          <div class="card-tag">MY ORDERS</div>
-          <div class="card-header-row">
-            <h2>Active & Past</h2>
-            <button class="btn btn-ghost btn-sm" id="buyer-refresh">↻ Refresh</button>
+          <div class="card-label">My Orders</div>
+          <div class="card-toolbar">
+            <button class="btn btn-ghost btn-sm" id="buyer-refresh">Refresh</button>
           </div>
-          <div id="buyer-orders" class="orders-list">
-            <div class="empty">No orders yet.</div>
-          </div>
+          <div id="buyer-orders" class="orders-list"></div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- ═══ AGENT TAB ═══ -->
-    <section class="tab-panel" id="tab-agent">
-      <div class="hero">
-        <h1>Browse <span class="accent">Open</span> Orders</h1>
-        <p>Accept an order, buy the item abroad, earn your fee.</p>
-      </div>
-
-      <!-- Open Orders (full width) -->
-      <div class="card" style="margin-bottom:20px">
-        <div class="card-tag">AVAILABLE</div>
-        <div class="card-header-row">
-          <h2>Open Orders</h2>
-          <button class="btn btn-ghost btn-sm" id="open-refresh">↻ Refresh</button>
-        </div>
-        <div id="open-orders" class="orders-list">
-          <div class="empty">Loading...</div>
+  <!-- ═══ AGENT DASHBOARD ═══ -->
+  <section class="page" id="page-agent" style="display:none">
+    <div class="dashboard">
+      <div class="dash-header">
+        <div>
+          <h1 class="page-title">Agent Dashboard</h1>
+          <p class="page-subtitle">Browse requests, accept jobs, earn fees.</p>
         </div>
       </div>
 
-      <div class="grid-2">
-        <!-- Lookup -->
-        <div class="card">
-          <div class="card-tag">FIND ORDER</div>
-          <h2>Look up by ID</h2>
-          <div class="field">
-            <label for="lookup-id">Order ID</label>
-            <div class="input-suffix">
-              <input type="number" id="lookup-id" placeholder="e.g. 1" min="1"/>
-              <button class="btn btn-secondary btn-sm" id="lookup-btn">Search</button>
-            </div>
-          </div>
-          <div id="lookup-result"></div>
+      <!-- Stats -->
+      <div class="agent-stats" id="agent-stats">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-completed">0</div>
+          <div class="stat-label">Completed</div>
         </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-active">0</div>
+          <div class="stat-label">Active</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-earned">0</div>
+          <div class="stat-label">Earned (XLM)</div>
+        </div>
+      </div>
 
-        <!-- My Assignments -->
-        <div class="card">
-          <div class="card-tag">MY JOBS</div>
-          <div class="card-header-row">
-            <h2>Orders I'm handling</h2>
-            <button class="btn btn-ghost btn-sm" id="agent-refresh">↻ Refresh</button>
+      <!-- Open Orders -->
+      <div class="card">
+        <div class="card-label">Available Requests</div>
+        <div class="card-toolbar">
+          <button class="btn btn-ghost btn-sm" id="open-refresh">Refresh</button>
+        </div>
+        <div id="open-orders" class="orders-list"></div>
+      </div>
+
+      <!-- My Jobs -->
+      <div class="card" style="margin-top:16px">
+        <div class="card-label">My Active Jobs</div>
+        <div class="card-toolbar">
+          <button class="btn btn-ghost btn-sm" id="agent-refresh">Refresh</button>
+        </div>
+        <div id="agent-orders" class="orders-list"></div>
+      </div>
+
+      <!-- Lookup removed - now at #/track -->
+    </div>
+  </section>
+
+  <!-- ═══ ORDER DETAIL VIEW ═══ -->
+  <section class="page" id="page-detail" style="display:none">
+    <div class="dashboard">
+      <button class="btn btn-ghost back-btn" id="detail-back">← Back to dashboard</button>
+      <div id="detail-content"></div>
+    </div>
+  </section>
+
+  <!-- ═══ PUBLIC ORDER TRACKER ═══ -->
+  <section class="page" id="page-track" style="display:none">
+    <div class="dashboard">
+      <div class="dash-header">
+        <h1 class="page-title">Track an Order</h1>
+        <p class="page-subtitle">Check any order's status without connecting a wallet. Share the link with anyone.</p>
+      </div>
+      <div class="card" style="max-width:600px">
+        <div class="card-label">Order Tracker</div>
+        <div class="field" style="margin-bottom:16px">
+          <label for="track-input">Order ID</label>
+          <div class="input-suffix">
+            <input type="number" id="track-input" placeholder="Enter order ID (e.g. 1)" min="1"/>
+            <button class="btn btn-primary btn-sm" id="track-btn">Track</button>
           </div>
-          <div id="agent-orders" class="orders-list">
-            <div class="empty">No assignments yet.</div>
+        </div>
+        <div id="track-result"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CONNECTION GUIDE ═══ -->
+  <section class="page" id="page-connect" style="display:none">
+    <div class="connect-page">
+      <h1 class="page-title">Connect Your Wallet</h1>
+      <p class="page-subtitle">You need a Stellar wallet to use PasaBuy. Follow these steps:</p>
+      <div class="connect-steps">
+        <div class="connect-step">
+          <div class="connect-step-num">1</div>
+          <div class="connect-step-body">
+            <h3>Install Freighter</h3>
+            <p>Freighter is a browser extension wallet for Stellar. Install it from the Chrome Web Store.</p>
+            <a href="https://www.freighter.app/" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="margin-top:8px">Get Freighter</a>
+          </div>
+        </div>
+        <div class="connect-step">
+          <div class="connect-step-num">2</div>
+          <div class="connect-step-body">
+            <h3>Switch to Testnet</h3>
+            <p>Open Freighter settings and change the network to "Testnet". PasaBuy runs on Stellar Testnet.</p>
+          </div>
+        </div>
+        <div class="connect-step">
+          <div class="connect-step-num">3</div>
+          <div class="connect-step-body">
+            <h3>Fund Your Account</h3>
+            <p>Get free testnet XLM from Friendbot. This is not real money — it's for testing.</p>
+            <a href="https://laboratory.stellar.org/#account-creator?network=test" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="margin-top:8px">Open Friendbot</a>
+          </div>
+        </div>
+        <div class="connect-step">
+          <div class="connect-step-num">4</div>
+          <div class="connect-step-body">
+            <h3>Connect</h3>
+            <p>Click the button below. Freighter will ask for permission to share your public key.</p>
+            <button class="btn btn-primary btn-lg" id="connect-wallet-btn" style="margin-top:12px">Connect Wallet</button>
           </div>
         </div>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
 
-  <!-- ═══ TOAST CONTAINER ═══ -->
-  <div id="toasts"></div>
+  <!-- ═══ ACTIVITY / HISTORY ═══ -->
+  <section class="page" id="page-activity" style="display:none">
+    <div class="dashboard">
+      <div class="dash-header">
+        <h1 class="page-title">Activity</h1>
+        <p class="page-subtitle">Your recent transactions on PasaBuy.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Transaction History</div>
+        <div id="activity-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CONFIG DRAWER ═══ -->
+  <div class="drawer-overlay" id="drawer-overlay"></div>
+  <div class="drawer" id="config-drawer" role="dialog" aria-label="Settings">
+    <div class="drawer-header">
+      <h3>Settings</h3>
+      <button class="btn-close" id="config-close" aria-label="Close">✕</button>
+    </div>
+    <div class="drawer-body">
+      <label for="config-contract">Contract ID</label>
+      <input type="text" id="config-contract" placeholder="CA6LHT..."/>
+      <label for="config-rpc">RPC URL</label>
+      <input type="text" id="config-rpc" value="https://soroban-testnet.stellar.org"/>
+      <button class="btn btn-primary" id="config-save" style="margin-top:16px;width:100%">Save</button>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+        <label style="margin-top:0">Network</label>
+        <div style="font-family:var(--mono);font-size:0.78rem;color:var(--text-secondary)">Stellar Testnet</div>
+        <label>Contract</label>
+        <div style="font-family:var(--mono);font-size:0.7rem;color:var(--text-secondary);word-break:break-all">CA6LHTMGCJFEI7IG3OULVX47MHZ6SZKTGYL6WYAXX6QC2TDYRUP4SSAH</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ TOASTS ═══ -->
+  <div id="toasts" aria-live="polite"></div>
 
   <!-- ═══ CONFIRM MODAL ═══ -->
-  <div class="modal-overlay" id="modal-overlay">
+  <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true">
     <div class="modal">
-      <div class="modal-icon" id="modal-icon">⚠️</div>
+      <div class="modal-icon" id="modal-icon"></div>
       <h3 id="modal-title">Confirm</h3>
       <p id="modal-body">Are you sure?</p>
       <div class="modal-actions">
@@ -175,6 +455,19 @@
       </div>
     </div>
   </div>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand"><span class="logo-icon">◎</span> Pasa<em>Buy</em></div>
+      <div class="footer-links">
+        <a href="https://stellar.expert/explorer/testnet/contract/CA6LHTMGCJFEI7IG3OULVX47MHZ6SZKTGYL6WYAXX6QC2TDYRUP4SSAH" target="_blank" rel="noopener">Explorer</a>
+        <a href="https://soroban.stellar.org/" target="_blank" rel="noopener">Soroban</a>
+        <a href="https://www.freighter.app/" target="_blank" rel="noopener">Freighter</a>
+      </div>
+      <div class="footer-meta">Testnet only. MIT License.</div>
+    </div>
+  </footer>
 
   <script type="module" src="/src/main.js"></script>
 </body>
